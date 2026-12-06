@@ -7,7 +7,7 @@ const CACHE = 'trapbook-v1';
 const PAGE = new URL('index.html', self.location).href;
 const ASSETS = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']
   .map(p => new URL(p, self.location).href);
-const SLOW_NETWORK_MS = 5000;   // on a crawling connection, show the saved copy instead of a blank screen
+const SLOW_NETWORK_MS = 1500;   // if the network takes longer than this, open the saved copy now; the new version still downloads and shows on the next launch
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
