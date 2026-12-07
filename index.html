@@ -114,6 +114,7 @@ header button::after{content:'';position:absolute;inset:-8px -2px}   /* 44px hit
 #pick h1{font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:.5px}
 #pick h1 em{font-style:normal;color:var(--amber)}
 #pick p{color:var(--mut);font-size:14px;max-width:260px;text-align:center;line-height:1.5}
+#pick p.fair{font-size:12px;max-width:280px;opacity:.85}
 .side{width:220px;padding:14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;font-family:var(--serif)}
 .side small{display:block;font-family:var(--sans);font-size:11px;color:var(--mut);margin-top:3px}
 #pickcancel{min-height:44px;background:none;border:1px solid var(--line);color:var(--mut);font-size:13px;padding:0 18px;border-radius:4px;font-family:var(--sans)}
@@ -132,8 +133,9 @@ header button::after{content:'';position:absolute;inset:-8px -2px}   /* 44px hit
 #sheetbody p{font-size:15px;line-height:1.5;color:var(--mut);margin:6px 0}
 #sheetbody p b{color:var(--ink);font-weight:600}
 #sheetbody p.w1{color:var(--ink)}
+#sheetbody h3{font-family:var(--serif);font-weight:400;font-size:17px;color:var(--ink);margin:16px 0 2px}
 #sheetbody .line{word-break:break-word}
-#sheetbody button.close{position:sticky;bottom:0;box-shadow:0 0 0 10px var(--panel);background:var(--panel);margin-top:12px;min-height:44px;padding:0 18px;border:1px solid var(--mut);border-radius:6px;background:transparent;color:var(--ink);font-size:15px;font-family:var(--sans)}
+#sheetbody button.close{position:sticky;bottom:0;box-shadow:0 0 0 10px var(--panel);background:var(--panel);margin-top:12px;min-height:44px;padding:0 18px;border:1px solid var(--mut);border-radius:6px;color:var(--ink);font-size:15px;font-family:var(--sans)}
 .key{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:15px;line-height:1.4;color:var(--ink)}
 .sw{flex:none;width:28px;height:28px;border-radius:4px;background:var(--bone);position:relative}
 .sw.d{background:var(--slate)}
@@ -154,6 +156,7 @@ header button::after{content:'';position:absolute;inset:-8px -2px}   /* 44px hit
   #pick{gap:10px}
   #pick h1{font-size:22px}
   #pick p{font-size:12px;max-width:340px}
+  #pick p.fair{font-size:11px}
   .side{padding:10px 14px}
 }
 /* --- wide windows (tablet, landscape): board on the left, advice on the right --- */
@@ -173,15 +176,16 @@ header button::after{content:'';position:absolute;inset:-8px -2px}   /* 44px hit
 <div id="app">
   <div id="pick" role="dialog" aria-label="Choose your side">
     <h1>Trap <em>Book</em></h1>
-    <p>Enter the moves of your real game, for both players. Trap Book shows which moves set traps — and exactly what to do when your opponent falls for one.</p>
+    <p>Enter the moves of a practice or over-the-board game, for both players. Trap Book shows which moves set traps — and exactly what to do when your opponent falls for one.</p>
     <button class="side" data-side="white">I play White<small>429 traps · 116 end in checkmate</small></button>
     <button class="side" data-side="black">I play Black<small>215 traps · 63 end in checkmate</small></button>
     <button id="pickresume" hidden>continue last game</button>
     <button id="pickcancel" hidden>back to game</button>
+    <p class="fair">For practice and casual games over a real board. Using it during an online game against a person breaks chess-site rules.</p>
   </div>
   <header>
     <h1>Trap <em>Book</em></h1>
-    <div><button id="help" aria-label="How to read the board">?</button><button id="setup">set up</button><button id="undo">undo</button><button id="reset">new game</button></div>
+    <div><button id="help" aria-label="How to read the board, and fair play">?</button><button id="setup">set up</button><button id="undo">undo</button><button id="reset">new game</button></div>
   </header>
   <div id="hunt"></div>
   <div id="boardwrap"><div id="board" role="group" aria-label="Chess board"></div></div>
@@ -553,6 +557,10 @@ function showLegend(){
     k('o-dot','Squares the selected piece can move to.')+
     k('o-last','The last move you entered.')+
     '<p>On your turn the colours show where to move. On their turn they show the moves that walk into a trap.</p>'+
+    '<h3>Fair play</h3>'+
+    '<p>Use Trap Book to practise, to study traps, and in casual games over a real board.</p>'+
+    '<p>Don\'t use it during a game against a person online: Lichess and Chess.com ban software help while a game is on. Over-the-board tournaments ban phones too.</p>'+
+    '<p>Games against a computer are fine.</p>'+
     '<button class="close" id="sheetclose">Close</button>');
 }
 function pushHist(){replyOpen=false;
