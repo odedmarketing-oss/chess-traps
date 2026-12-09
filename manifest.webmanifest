@@ -1,7 +1,7 @@
 {
   "name": "Trap Book",
   "short_name": "Trap Book",
-  "description": "Chess trap trainer: mirror the game, follow the book.",
+  "description": "Learn 600+ chess opening traps checked by an engine. See which work at your level, practise them, and know what to do when your opponent falls in.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12161B">
+<meta name="description" content="Learn 600+ chess opening traps checked by an engine. See which work at your level, practise them, and know what to do when your opponent falls in.">
 <title>Trap Book</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -806,9 +807,9 @@ function legalMovesSt(st){
     return k>=0&&!attacked(bd,k,!white);
   });
 }
-function stepState(st,from,to){
+function stepState(st,from,to,pr){
   const p=st.bd[from];
-  const bd=applyMove(st.bd,from,to);
+  const bd=applyMove(st.bd,from,to,pr);
   let c=st.castle==='-'?'':st.castle;
   const drop=ch=>{c=c.replace(ch,'');};
   if(p==='K'){drop('K');drop('Q');}
@@ -889,38 +890,10 @@ function compass(){
 
 function wanderMove(from,to,pr){
   delete W.rep;
-  const p=W.bd[from];
-  W.bd=applyMove(W.bd,from,to,pr);
-  // castling rights
-  let c=W.castle==='-'?'':W.castle;
-  const drop=ch=>{c=c.replace(ch,'');};
-  if(p==='K'){drop('K');drop('Q');}
-  if(p==='k'){drop('k');drop('q');}
-  const touch=sq=>{
-    if(sq===63)drop('K'); if(sq===56)drop('Q');   // h1,a1
-    if(sq===7)drop('k');  if(sq===0)drop('q');    // h8,a8
-  };
-  touch(from);touch(to);
-  W.castle=c||'-';
-  // en passant target: pawn double push with adjacent enemy pawn
-  W.ep='-';
-  if((p==='P'||p==='p') && Math.abs(Math.floor(from/8)-Math.floor(to/8))===2){
-    const midRow=(Math.floor(from/8)+Math.floor(to/8))/2, f=to%8;
-    const enemy=p==='P'?'p':'P';
-    if((f>0&&W.bd[Math.floor(to/8)*8+f-1]===enemy)||(f<7&&W.bd[Math.floor(to/8)*8+f+1]===enemy)){
-      W.ep='abcdefgh'[f]+(8-midRow);
-    }
-  }
-  W.turn=W.turn==='w'?'b':'w';
+  Object.assign(W,stepState(W,from,to,pr));
 }
 
-function lookup(){
-  const plc=b64ToPlc(W.bd);
-  const base=side+'|'+plc+' '+W.turn+' '+W.castle+' ';
-  if(W.ep!=='-' && tree[base+W.ep]) return base+W.ep;
-  if(tree[base+'-']) return base+'-';
-  return null;
-}
+function lookup(){return lookupState(W);}
 
 function advance(uci){
   pushHist();
