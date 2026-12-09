@@ -160,6 +160,9 @@ header button[hidden]{display:none}
 header>div:last-child{flex-shrink:0}
 #lvlchip{position:relative;white-space:nowrap;background:none;border:1px solid var(--amber-soft);color:var(--amber);font-size:12px;padding:3px 9px;border-radius:12px;font-family:var(--sans);margin-left:0}
 #lvlchip::after{content:'';position:absolute;inset:-10px -4px}   /* 44px hit area */
+/* level line on the side picker and the Practice home (they cover the header chip) */
+.lvlline{position:relative;white-space:nowrap;background:none;border:1px solid var(--amber-soft);color:var(--amber);font-size:12px;padding:3px 10px;border-radius:12px;font-family:var(--sans)}
+.lvlline::after{content:'';position:absolute;inset:-10px -4px}   /* 44px hit area */
 #lvl{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:12px;z-index:7;overflow-y:auto;padding:16px}
 #lvl h1{font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:.5px}
 #lvl h1 em{font-style:normal;color:var(--amber)}
@@ -214,6 +217,7 @@ header>div:last-child{flex-shrink:0}
     <button class="side" data-side="white">I play White<small>429 traps · 116 end in checkmate</small></button>
     <button class="side" data-side="black">I play Black<small>215 traps · 63 end in checkmate</small></button>
     <button class="side" id="pickprac">Practice<small id="pracdue">drill traps until you know them</small></button>
+    <button class="lvlline"></button>
     <button id="pickresume" hidden>continue last game</button>
     <button id="pickcancel" hidden>back to game</button>
     <p class="fair">For practice and casual games over a real board. Using it during an online game against a person breaks chess-site rules.</p>
@@ -235,6 +239,7 @@ header>div:last-child{flex-shrink:0}
     <p>Drill traps until you know them. A trap you get right comes back after 1, 3, 7, then 21 days; a miss brings it back tomorrow.</p>
     <button class="side" data-pm="s">Set traps<small></small></button>
     <button class="side" data-pm="a">Avoid traps<small></small></button>
+    <button class="lvlline"></button>
     <p id="pracnone" hidden></p>
     <button id="pracback">back</button>
   </div>
@@ -585,14 +590,19 @@ const LVN=['Under 1000','1000-1199','1200-1399','1400-1599','1600-1799','1800+']
 const LVR=['rated under 1000','rated 1000-1199','rated 1200-1399','rated 1400-1599','rated 1600-1799','rated 1800 and up'];
 let LV=-1,lvAsked=false;
 try{const s=JSON.parse(localStorage.getItem(LVL_KEY));if(s&&Number.isInteger(s.l)&&s.l>=-1&&s.l<=5){LV=s.l;lvAsked=true;}}catch(e){}
-function lvChip(){const t=LV<0?'Any level':'Level '+LVN[LV].replace('Under','under');$('#lvlchip').textContent=t+' ▾';$('#lvlchip').setAttribute('aria-label',t+'. Tap to change your level.');}
-function lvShow(first){$('#lvlcancel').hidden=!!first;document.querySelectorAll('#lvl [data-lv]').forEach(b=>{const on=!first&&+b.dataset.lv===LV;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});$('#lvl').style.display='flex';const f=document.querySelector('#lvl .side');if(f)f.focus({preventScroll:true});}
+function lvChip(){const t=LV<0?'Any level':'Level '+LVN[LV].replace('Under','under');$('#lvlchip').textContent=t+' ▾';$('#lvlchip').setAttribute('aria-label',t+'. Tap to change your level.');
+  document.querySelectorAll('.lvlline').forEach(b=>{b.textContent=t+' · change';b.setAttribute('aria-label',t+'. Tap to change your level.');});}
+let lvOpener=null;
+function lvShow(first){lvOpener=first?null:document.activeElement;$('#lvlcancel').hidden=!!first;document.querySelectorAll('#lvl [data-lv]').forEach(b=>{const on=!first&&+b.dataset.lv===LV;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});$('#lvl').style.display='flex';const f=document.querySelector('#lvl .side');if(f)f.focus({preventScroll:true});}
 function lvSet(l){
   LV=l;lvAsked=true;
   try{localStorage.setItem(LVL_KEY,JSON.stringify({l}));}catch(e){}
   $('#lvl').style.display='none';lvChip();pracDueLine();
   if(side&&mode!=='practice')render();
+  if($('#prac').style.display==='flex')pracHome();   // counts and order follow the level
+  else lvBack();
 }
+function lvBack(){const o=lvOpener;lvOpener=null;if(o&&o.isConnected&&o.focus)o.focus({preventScroll:true});}
 // fall rate: at the player's level when that level has 100+ games, else the combined figure (Lichess 1000-1999)
 function frInfo(i){const l=(LV>=0&&i.fl)?i.fl[LV]:0;if(l)return {f:l,lvl:true};return i.fr?{f:i.fr,lvl:false}:null;}
 const frPct=(f,lvl)=>(f[0]<0?'Less than 1%':'About '+f[0]+'%')+' fall for this'+(lvl?' at your level':(LV>=0?' (all levels 1000-1999)':''))+'.';
@@ -1405,8 +1415,8 @@ document.querySelectorAll('#prac [data-pm]').forEach(b=>b.addEventListener('clic
 $('#pend').addEventListener('click',()=>pracExit());
 $('#mainline').addEventListener('click',ev=>{const tn=ev.target.closest('.tn');if(mode==='practice'&&tn)ev.stopPropagation();},true);
 document.querySelectorAll('#lvl [data-lv]').forEach(b=>b.addEventListener('click',()=>lvSet(+b.dataset.lv)));
-$('#lvlchip').addEventListener('click',()=>lvShow(false));
-$('#lvlcancel').addEventListener('click',()=>{$('#lvl').style.display='none';$('#lvlchip').focus({preventScroll:true});});
+document.querySelectorAll('#lvlchip,.lvlline').forEach(b=>b.addEventListener('click',()=>lvShow(false)));
+$('#lvlcancel').addEventListener('click',()=>{$('#lvl').style.display='none';lvBack();});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#lvl').style.display==='flex'&&!$('#lvlcancel').hidden)$('#lvlcancel').click();});
 lvChip();if(!lvAsked)lvShow(true);
 pracDueLine();
